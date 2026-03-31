@@ -1,0 +1,23 @@
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual Environment
+venv/
+env/
+.env
+
+# Data (Giữ dữ liệu cá nhân tại máy tính, không đẩy lên GitHub nếu bạn muốn bảo mật)
+# Nếu bạn muốn đồng bộ dữ liệu qua Git, hãy xóa 3 dòng dưới đây:
+*.xlsx
+audit_log.json
+users.json
+
+# IDE config
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db

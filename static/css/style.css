@@ -1,0 +1,69 @@
+/* Custom CSS overrides to ensure perfection in both modes */
+
+body[data-bs-theme="dark"] {
+    background-color: #1a1d20 !important;
+}
+
+body[data-bs-theme="light"] {
+    background-color: #f8f9fa !important;
+    color: #212529 !important;
+}
+
+body[data-bs-theme="light"] .navbar {
+    background-color: #ffffff !important;
+    border-bottom: 1px solid #dee2e6 !important;
+}
+
+body[data-bs-theme="light"] .navbar-brand {
+    color: #212529 !important;
+}
+
+body[data-bs-theme="light"] .nav-link {
+    color: #495057 !important;
+}
+
+body[data-bs-theme="light"] .nav-link:hover {
+    color: #0d6efd !important;
+}
+
+body[data-bs-theme="light"] .card {
+    background-color: #ffffff !important;
+    color: #212529 !important;
+    border-color: #dee2e6 !important;
+}
+
+body[data-bs-theme="light"] .table {
+    --bs-table-bg: transparent;
+    --bs-table-color: #212529;
+    --bs-table-striped-bg: rgba(0,0,0,.05);
+}
+
+body[data-bs-theme="light"] .table-dark {
+    --bs-table-bg: #f8f9fa;
+    --bs-table-color: #212529;
+}
+
+body[data-bs-theme="light"] th {
+    background-color: #f1f3f5 !important;
+    color: #495057 !important;
+}
+
+body[data-bs-theme="light"] .list-group-item {
+    background-color: #ffffff !important;
+    color: #212529 !important;
+    border-color: #dee2e6 !important;
+}
+
+/* Animations */
+.card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.2) !important;
+}
+
+tbody tr {
+    transition: background-color 0.1s ease;
+}

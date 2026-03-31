@@ -1,0 +1,334 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold"><i class="bi bi-server text-success"></i> Tủ: {{ cabinet_name }}</h2>
+    <a href="{{ url_for('visualizer_cabinets') }}" class="btn btn-outline-secondary shadow-sm">
+        <i class="bi bi-arrow-left"></i> Danh sách Tủ
+    </a>
+</div>
+
+<div class="card bg-dark text-light border-secondary shadow mb-4">
+    <div class="card-header border-secondary bg-secondary bg-opacity-25 py-3">
+        <h5 class="mb-0 fw-bold"><i class="bi bi-diagram-2-fill text-warning"></i> Sơ đồ các ODF & Cổng quang</h5>
+    </div>
+    
+    <div class="card-body">
+        {% if not odfs %}
+        <div class="alert alert-warning text-center py-4">
+            <i class="bi bi-info-circle fs-4 d-block mb-2"></i>
+            Tủ này hiện không có ODF hoặc cấu trúc dữ liệu không đúng. Đảm bảo sheet CQ có cột "TÊN ODF" và "PORT".
+        </div>
+        {% else %}
+            <!-- Legend -->
+            <div class="d-flex mb-4 flex-wrap gap-3">
+                <div class="d-flex align-items-center gap-2"><div class="rounded color-box bg-success" style="width: 20px; height: 20px;"></div> <small>Đang sử dụng</small></div>
+                <div class="d-flex align-items-center gap-2"><div class="rounded color-box bg-secondary" style="width: 20px; height: 20px;"></div> <small>Chưa sử dụng / Trống</small></div>
+                <div class="d-flex align-items-center gap-2"><div class="rounded color-box bg-warning" style="width: 20px; height: 20px;"></div> <small>Suy hao / Yếu</small></div>
+                <div class="d-flex align-items-center gap-2"><div class="rounded color-box bg-danger" style="width: 20px; height: 20px;"></div> <small>Đứt / Lỗi</small></div>
+            </div>
+
+            <!-- ODF Visualizer -->
+            <div class="row g-4">
+                {% for odf_name, ports in odfs.items() %}
+                <div class="col-md-12 col-lg-6 col-xl-4">
+                    <div class="card bg-dark border-secondary h-100 shadow-sm panel-card">
+                        <div class="card-header bg-secondary bg-opacity-25 d-flex align-items-center justify-content-between border-secondary py-2">
+                            <span class="fw-bold text-light"><i class="bi bi-hdd text-info"></i> {{ odf_name }}</span>
+                            <span class="badge bg-primary rounded-pill">{{ ports|length }} Ports</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="port-grid">
+                                {% for port in ports %}
+                                    {% set status_lower = port.status | lower %}
+                                    {% if 'sử dụng' in status_lower and 'chưa' not in status_lower %}
+                                        {% set color = 'bg-success' %}
+                                        {% set icon = 'bi-plug-fill' %}
+                                    {% elif 'suy hao' in status_lower or 'yếu' in status_lower %}
+                                        {% set color = 'bg-warning text-dark' %}
+                                        {% set icon = 'bi-exclamation-triangle-fill' %}
+                                    {% elif 'đứt' in status_lower or 'hỏng' in status_lower or 'lỗi' in status_lower %}
+                                        {% set color = 'bg-danger' %}
+                                        {% set icon = 'bi-x-circle-fill' %}
+                                    {% else %}
+                                        {% set color = 'bg-secondary' %}
+                                        {% set icon = 'bi-circle' %}
+                                    {% endif %}
+                                    
+                                    <div class="port-box {{ color }} shadow-sm" 
+                                         data-cab="{{ cabinet_name }}"
+                                         data-odf="{{ odf_name }}"
+                                         data-port="{{ port.port }}"
+                                         data-bs-toggle="tooltip" data-bs-html="true" data-bs-title="
+                                    <div class='text-start'>
+                                        <b>Port:</b> {{ port.port }}<br>
+                                        <b>Trạng thái:</b> {{ port.status }}<br>
+                                        <b>Điểm đến:</b> {{ port.full_row.get('ĐIỂM ĐẾN', 'N/A') }}<br>
+                                        <b>Thiết bị:</b> {{ port.full_row.get('TÊN THIẾT BỊ', 'N/A') }}
+                                    </div>">
+                                        <div class="port-number fw-bold">{{ port.port }}</div>
+                                        <i class="bi {{ icon }} port-icon"></i>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+<!-- Port Info Modal -->
+<div class="modal fade" id="portInfoModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content bg-dark text-light border-secondary">
+      <div class="modal-header border-secondary">
+        <h5 class="modal-title" id="portModalTitle">Chi tiết Cổng quang</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div id="portBasicInfo" class="mb-3 p-3 bg-secondary bg-opacity-10 rounded border border-secondary">
+            <!-- Basic info injected here -->
+        </div>
+        
+        <div id="portTraceSection" style="display:none;">
+            <label class="fw-bold text-info mb-2"><i class="bi bi-bezier2"></i> Tuyến kết nối (Trace Route):</label>
+            <div id="traceResult" class="p-3 bg-black bg-opacity-25 rounded border border-secondary font-monospace small">
+                <!-- Trace chain injected here -->
+            </div>
+        </div>
+      </div>
+      <div class="modal-footer border-secondary">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+        <button type="button" id="openEditFormBtn" class="btn btn-warning"><i class="bi bi-pencil-square"></i> Chỉnh sửa Port</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Port Form Modal (NEW) -->
+<div class="modal fade" id="editPortFormModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content bg-dark text-light border-secondary">
+      <div class="modal-header border-secondary">
+        <h5 class="modal-title">Sửa dữ liệu Port (Optical)</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form action="{{ url_for('save_record', name='Optical') }}" method="POST">
+          <div class="modal-body">
+            <input type="hidden" name="_row_idx" id="editRowIdx" value="">
+            <input type="hidden" name="redirect_url" value="{{ request.url }}">
+            <div class="row g-3">
+                {% set hidden_keywords = ['STT', 'ID', 'SỐ TT', 'SO TT', 'SOTT', 'ID.', 'STT.', '_ROW_IDX', 'CẢNG', 'SITE', 'CANG'] %}
+                {% for header in headers %}
+                    {% set h_up = header|trim|upper %}
+                    {% set is_hidden = false %}
+                    {% if h_up in hidden_keywords %}{% set is_hidden = true %}{% endif %}
+                    {% if h_up|replace('.','') in hidden_keywords %}{% set is_hidden = true %}{% endif %}
+                    
+                    {% if not is_hidden %}
+                    <div class="col-md-6">
+                        <label class="form-label small text-muted">{{ header }}</label>
+                        {% if h_up == 'TÌNH TRẠNG' %}
+                        <select class="form-select bg-dark text-light border-secondary shadow-sm" name="{{ header }}" id="edit_field_{{ loop.index }}">
+                            <option value="Đang sử dụng">Đang sử dụng</option>
+                            <option value="Chưa sử dụng">Chưa sử dụng</option>
+                            <option value="Chưa hàn quang">Chưa hàn quang</option>
+                            <option value="Dự phòng">Dự phòng</option>
+                            <option value="Suy hao">Suy hao</option>
+                            <option value="Đứt quang">Đứt quang</option>
+                        </select>
+                        {% else %}
+                        <input type="text" class="form-control bg-dark text-light border-secondary" 
+                               name="{{ header }}" id="edit_field_{{ loop.index }}" placeholder="Nhập {{ header }}...">
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+          </div>
+          <div class="modal-footer border-secondary">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+            <button type="submit" class="btn btn-success">Lưu thay đổi vào Excel</button>
+          </div>
+      </form>
+    </div>
+  </div>
+</div>
+<style>
+.panel-card {
+    transition: transform 0.2s, box-shadow 0.2s;
+    border: 1px solid #495057 !important;
+}
+.panel-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5) !important;
+}
+.port-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+    gap: 12px;
+}
+.port-box {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 8px 4px;
+    border-radius: 8px;
+    border: 2px solid rgba(0,0,0,0.2);
+    cursor: pointer;
+    transition: transform 0.1s, box-shadow 0.1s;
+}
+.port-box:hover {
+    transform: scale(1.1);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.4) !important;
+    filter: brightness(1.2);
+}
+.port-number {
+    font-size: 0.8rem;
+    line-height: 1;
+    margin-bottom: 4px;
+    color: white;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+}
+.port-icon {
+    font-size: 1.1rem;
+    color: rgba(255, 255, 255, 0.9);
+}
+</style>
+
+<!-- Hidden Data Containers -->
+<script type="application/json" id="odfsData">{{ odfs | tojson | safe if odfs else '{}' }}</script>
+<script type="application/json" id="headersData">{{ headers | tojson | safe if headers else '[]' }}</script>
+
+<!-- Toàn bộ mã điều khiển ODF -->
+<script>
+// Lắng nghe lỗi toàn hệ thống để báo cáo cho người dùng
+window.onerror = function(msg, url, line) {
+    alert("Hệ thống gặp lỗi: " + msg + " tại dòng " + line);
+    return false;
+};
+
+// Khởi tạo dữ liệu
+var ODFS_DATA = {};
+var CQ_HEADERS = [];
+
+document.addEventListener('DOMContentLoaded', function () {
+    // 1. Load dữ liệu từ bình chứa ẩn
+    try {
+        ODFS_DATA = JSON.parse(document.getElementById('odfsData').textContent || '{}');
+        CQ_HEADERS = JSON.parse(document.getElementById('headersData').textContent || '[]');
+        console.log("Dữ liệu ODF đã tải xong:", Object.keys(ODFS_DATA).length, "nhóm.");
+    } catch(e) {
+        console.error("Lỗi parse JSON:", e);
+    }
+
+    // 2. Kích hoạt Tooltips
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    tooltipTriggerList.map(function (el) { return new bootstrap.Tooltip(el); });
+
+    // 3. Xử lý sự kiện Click (Ủy quyền sự kiện)
+    document.body.addEventListener('click', function(e) {
+        var box = e.target.closest('.port-box');
+        if (box) {
+            handlePortClick(box);
+        }
+    });
+});
+
+function handlePortClick(el) {
+    var cab = (el.getAttribute('data-cab') || "").trim();
+    var odf = (el.getAttribute('data-odf') || "").trim();
+    var portNum = (el.getAttribute('data-port') || "").trim();
+    
+    console.log("Click Port:", cab, odf, portNum);
+
+    // Tìm dữ liệu port
+    var targetList = ODFS_DATA[odf] || [];
+    var portObj = targetList.find(function(p) { 
+        return String(p.port).trim() === portNum; 
+    });
+
+    if (!portObj) {
+        alert("Không tìm thấy dữ liệu cho Port " + portNum + " trong ODF " + odf);
+        return;
+    }
+
+    var rowData = portObj.full_row;
+    
+    // Đổ dữ liệu modal thông tin một cách động để bao gồm cả cột STT và các cột khác
+    document.getElementById('portModalTitle').innerText = cab + " | " + odf + " | Port " + portNum;
+    
+    // 2. Load and filter basic info
+    var infoHtml = "";
+    var priorityFields = ['TÌNH TRẠNG', 'TÊN THIẾT BỊ', 'ĐIỂM ĐẾN', 'ĐIỂM', 'Ghi chú'];
+    var hiddenKeywords = ['STT', 'ID', 'SỐ TT', 'SO TT', 'SOTT', 'ID.', 'STT.', '_ROW_IDX', 'CẢNG', 'SITE', 'CANG'];
+    var shownKeys = new Set();
+
+    // Show priority fields first
+    priorityFields.forEach(function(h) {
+        if (rowData[h] !== undefined) {
+            var val = String(rowData[h] || "N/A").trim();
+            var cssClass = (h === 'TÊN THIẾT BỊ') ? 'fw-bold text-info' : '';
+            infoHtml += `<p class='mb-1'><b>${h}:</b> <span class='${cssClass}'>${val}</span></p>`;
+            shownKeys.add(h);
+        }
+    });
+
+    // Show remaining fields, excluding hidden ones
+    CQ_HEADERS.forEach(function(h) {
+        if (shownKeys.has(h)) return;
+        
+        var hUp = h.toString().trim().toUpperCase().replace(/\./g, '').replace(/_/g, '');
+        var isHidden = hiddenKeywords.some(kw => {
+            var kwUp = kw.toString().toUpperCase().replace(/\./g, '').replace(/_/g, '');
+            return hUp === kwUp || hUp.includes(kwUp);
+        });
+
+        if (isHidden) return;
+
+        var val = String(rowData[h] || "").trim();
+        if (val) {
+            infoHtml += `<p class='mb-1'><b>${h}:</b> ${val}</p>`;
+        }
+    });
+
+    document.getElementById('portBasicInfo').innerHTML = infoHtml;
+    document.getElementById('openEditFormBtn').onclick = function() {
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('portInfoModal')).hide();
+        
+        // Gán giá trị vào form edit
+        document.getElementById('editRowIdx').value = rowData['_row_idx'];
+        CQ_HEADERS.forEach(function(h, idx) {
+            if (h === '_row_idx') return;
+            var f = document.getElementById('edit_field_' + (idx + 1));
+            if (f) f.value = (rowData[h] !== undefined && rowData[h] !== null) ? rowData[h] : '';
+        });
+
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('editPortFormModal')).show();
+    };
+
+    // Truy vết tuyến
+    var traceDiv = document.getElementById('traceResult');
+    document.getElementById('portTraceSection').style.display = 'block';
+    traceDiv.innerHTML = '<div class="spinner-border spinner-border-sm text-info"></div> Đang tìm phối nối...';
+
+    fetch('/api/trace_port?cab=' + encodeURIComponent(cab) + '&odf=' + encodeURIComponent(odf) + '&port=' + encodeURIComponent(portNum))
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            if (data.status === 'success') {
+                traceDiv.innerHTML = '<div class="text-success fw-bold">' + data.path.join(' <i class="bi bi-arrow-right"></i> ') + '</div>';
+            } else {
+                traceDiv.innerHTML = '<span class="text-warning">' + data.message + '</span>';
+            }
+        })
+        .catch(function() {
+            traceDiv.innerHTML = '<span class="text-danger">Lỗi kết nối Server</span>';
+        });
+
+    // Hiển thị Modal
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('portInfoModal')).show();
+}
+</script>
+{% endblock %}

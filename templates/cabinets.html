@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold"><i class="bi bi-server text-success"></i> Danh sách Tủ quang</h2>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary shadow-sm">
+        <i class="bi bi-arrow-left"></i> Quay lại
+    </a>
+</div>
+
+<!-- Search Input -->
+<div class="mb-4">
+    <div class="input-group shadow-sm">
+        <span class="input-group-text bg-dark border-secondary text-success"><i class="bi bi-search"></i></span>
+        <input type="text" id="cabinetSearch" class="form-control bg-dark border-secondary text-light form-control-lg" placeholder="Nhập tên Tủ quang để tìm kiếm nhanh..." onkeyup="filterCabinets()">
+    </div>
+</div>
+
+<div class="row g-3" id="cabinetList">
+    {% if not cabinets %}
+    <div class="col-12">
+        <div class="alert alert-warning text-center py-4">
+            <i class="bi bi-info-circle fs-4 d-block mb-2"></i>
+            Không tìm thấy danh sách Tủ nào trong Sheet Optical. Vui lòng kiểm tra lại cột "VỊ TRÍ TỦ".
+        </div>
+    </div>
+    {% else %}
+        {% for cabinet in cabinets %}
+        <div class="col-12 col-md-6 col-lg-4 cabinet-item">
+            <a href="{{ url_for('show_cabinet', cabinet_name=cabinet) }}" class="text-decoration-none">
+                <div class="card bg-dark border-secondary shadow-sm hover-lift align-items-center flex-row p-3">
+                    <div class="bg-success bg-opacity-25 rounded p-2 me-3">
+                        <i class="bi bi-hdd-rack fs-3 text-success"></i>
+                    </div>
+                    <div class="flex-grow-1 overflow-hidden">
+                        <h5 class="mb-0 fw-bold text-light text-truncate cabinet-name" title="{{ cabinet }}">{{ cabinet }}</h5>
+                    </div>
+                    <i class="bi bi-chevron-right text-muted"></i>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+    {% endif %}
+</div>
+
+<style>
+.hover-lift {
+    transition: transform 0.2s, background-color 0.2s;
+    border-left: 4px solid transparent;
+}
+.hover-lift:hover {
+    transform: translateX(5px);
+    background-color: #2b3035 !important;
+    border-left-color: #198754;
+}
+</style>
+
+<script>
+function filterCabinets() {
+    var input, filter, items, name, i, txtValue;
+    input = document.getElementById('cabinetSearch');
+    filter = input.value.toUpperCase();
+    items = document.getElementsByClassName('cabinet-item');
+
+    for (i = 0; i < items.length; i++) {
+        name = items[i].getElementsByClassName('cabinet-name')[0];
+        txtValue = name.textContent || name.innerText;
+        if (txtValue.toUpperCase().indexOf(filter) > -1) {
+            items[i].style.setProperty("display", "", "important");
+        } else {
+            items[i].style.setProperty("display", "none", "important");
+        }
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="mb-4 fw-bold"><i class="bi bi-radar text-warning"></i> Nmap Network Scanner</h2>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card bg-dark text-light border-secondary shadow h-100">
+            <div class="card-header border-secondary bg-secondary bg-opacity-25 fw-bold">
+                <i class="bi bi-search"></i> Scan Subnet / Range
+            </div>
+            <div class="card-body">
+                <p class="text-muted"><small>Enter an IP range or subnet to perform a fast ping sweep. Requires nmap installed natively on the system.</small></p>
+                <form id="scanForm">
+                    <div class="mb-4">
+                        <label class="form-label" for="ip_range">IP Range</label>
+                        <input type="text" id="ip_range" name="ip_range" class="form-control bg-dark text-light border-secondary" placeholder="Example: 192.168.1.0/24" value="192.168.1.0/24" required>
+                    </div>
+                    <button type="submit" class="btn btn-warning fw-bold text-dark w-100 shadow-sm" id="scanBtn">
+                        <i class="bi bi-lightning-charge-fill"></i> Execute Scan
+                    </button>
+                    <div class="text-center mt-4 d-none" id="loadingSpinner">
+                        <div class="spinner-border text-warning mb-2" role="status" style="width: 3rem; height: 3rem;">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <h5 class="text-warning fw-bold">Scanning Network...</h5>
+                        <p class="text-muted"><small>This might take a minute depending on network size.</small></p>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 mb-4">
+        <div class="card bg-dark text-light border-secondary shadow h-100">
+            <div class="card-header border-secondary bg-secondary bg-opacity-25 fw-bold d-flex justify-content-between">
+                <span><i class="bi bi-list-ul"></i> Target Results</span>
+                <span class="badge bg-primary" id="resultCount">0 online</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="alert alert-danger m-3 d-none" id="errorMsg"></div>
+                <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                    <table class="table table-dark table-striped table-hover mb-0">
+                        <thead class="table-dark" style="position: sticky; top: 0;">
+                            <tr>
+                                <th>IP Address</th>
+                                <th>MAC Address</th>
+                            </tr>
+                        </thead>
+                        <tbody id="scanResults">
+                            <tr><td colspan="2" class="text-center text-muted py-5">Initiate a scan to see results.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('scanForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const btn = document.getElementById('scanBtn');
+    const spinner = document.getElementById('loadingSpinner');
+    const ipRange = document.getElementById('ip_range').value;
+    const resultBody = document.getElementById('scanResults');
+    const errorMsg = document.getElementById('errorMsg');
+    
+    btn.disabled = true;
+    spinner.classList.remove('d-none');
+    resultBody.innerHTML = '';
+    errorMsg.classList.add('d-none');
+    
+    const formData = new FormData();
+    formData.append('ip_range', ipRange);
+    
+    fetch('{{ url_for("scan_network") }}', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        btn.disabled = false;
+        spinner.classList.add('d-none');
+        
+        if(data.status === 'success') {
+            document.getElementById('resultCount').textContent = data.devices.length + " online";
+            if(data.devices.length === 0) {
+                resultBody.innerHTML = '<tr><td colspan="2" class="text-center py-4 text-warning">No live devices found in range.</td></tr>';
+            } else {
+                data.devices.forEach(device => {
+                    resultBody.innerHTML += `<tr><td class="fw-bold text-success">${device.ip}</td><td class="text-info">${device.mac}</td></tr>`;
+                });
+            }
+        } else {
+            errorMsg.textContent = 'Scan Execution Error: ' + data.message;
+            errorMsg.classList.remove('d-none');
+            resultBody.innerHTML = '<tr><td colspan="2" class="text-center py-4 text-danger">Failed to scan.</td></tr>';
+        }
+    })
+    .catch(err => {
+        btn.disabled = false;
+        spinner.classList.add('d-none');
+        errorMsg.textContent = 'Network or Server Error: ' + err;
+        errorMsg.classList.remove('d-none');
+    });
+});
+</script>
+{% endblock %}

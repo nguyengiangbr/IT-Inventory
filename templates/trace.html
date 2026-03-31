@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold"><i class="bi bi-bezier2 text-primary"></i> Route Trace: <span class="text-info">{{ device_name }}</span></h2>
+    <a href="javascript:history.back()" class="btn btn-outline-secondary shadow-sm"><i class="bi bi-arrow-left"></i> Go Back</a>
+</div>
+
+<div class="row">
+    <div class="col-lg-4 mb-4">
+        <div class="card border-primary h-100 bg-dark text-light shadow">
+            <div class="card-header bg-primary text-white fw-bold">
+                <i class="bi bi-signpost-split"></i> Path Sequence Tracking
+            </div>
+            <div class="card-body p-0">
+                <ul class="list-group list-group-flush" data-bs-theme="dark">
+                    {% for node in path_nodes %}
+                    <li class="list-group-item bg-dark text-light border-secondary d-flex align-items-center py-3">
+                        <span class="badge bg-primary rounded-pill me-3 px-3 py-2 fs-6">{{ loop.index }}</span>
+                        <div class="fw-bold fs-5">{{ node }}</div>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            <div class="card-footer bg-secondary bg-opacity-25 border-top border-secondary text-muted text-center small">
+                Device -> Port -> Core -> ODF -> Cabinet -> Source
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8 mb-4">
+        <div class="card bg-dark text-light border-secondary h-100 shadow">
+            <div class="card-header border-secondary bg-secondary bg-opacity-25 fw-bold">
+                <i class="bi bi-diagram-3-fill text-primary"></i> Generated Network Topology
+            </div>
+            <div class="card-body text-center d-flex align-items-center justify-content-center p-4" style="background-color: var(--bs-tertiary-bg);">
+                <img src="{{ graph_url }}" class="img-fluid rounded border border-secondary shadow-lg w-100" style="max-height: 600px; object-fit: contain;" alt="Trace Graph">
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

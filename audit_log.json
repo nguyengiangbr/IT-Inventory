@@ -1,0 +1,326 @@
+[
+    {
+        "timestamp": "2026-03-27T15:45:31.045052",
+        "user": "admin",
+        "action": "Login",
+        "details": "User logged in"
+    },
+    {
+        "timestamp": "2026-03-27T15:48:32.250460",
+        "user": "admin",
+        "action": "Login",
+        "details": "User logged in"
+    },
+    {
+        "timestamp": "2026-03-27T16:08:06.568285",
+        "user": "admin",
+        "action": "Export",
+        "details": "Exported ODF to Excel (openpyxl)"
+    },
+    {
+        "timestamp": "2026-03-27T16:43:15.397253",
+        "user": "admin",
+        "action": "Login",
+        "details": "User logged in"
+    },
+    {
+        "timestamp": "2026-03-29T09:04:26.719648",
+        "user": "admin",
+        "action": "Login",
+        "details": "User logged in"
+    },
+    {
+        "timestamp": "2026-03-29T10:32:35.571216",
+        "user": "admin",
+        "action": "Edited",
+        "details": "Edited record in Camera"
+    },
+    {
+        "timestamp": "2026-03-29T10:32:57.095488",
+        "user": "admin",
+        "action": "Edited",
+        "details": "Edited record in Camera"
+    },
+    {
+        "timestamp": "2026-03-29T10:33:09.893025",
+        "user": "admin",
+        "action": "Edited",
+        "details": "Edited record in Camera"
+    },
+    {
+        "timestamp": "2026-03-29T10:34:20.774047",
+        "user": "admin",
+        "action": "Deleted",
+        "details": "Deleted row 23 from Wifi"
+    },
+    {
+        "timestamp": "2026-03-29T10:34:25.423511",
+        "user": "admin",
+        "action": "Deleted",
+        "details": "Deleted row 23 from Wifi"
+    },
+    {
+        "timestamp": "2026-03-29T10:34:34.357745",
+        "user": "admin",
+        "action": "Deleted",
+        "details": "Deleted row 22 from Wifi"
+    },
+    {
+        "timestamp": "2026-03-29T10:36:47.576837",
+        "user": "admin",
+        "action": "Deleted",
+        "details": "Deleted row 21 from Wifi"
+    },
+    {
+        "timestamp": "2026-03-29T10:37:02.019232",
+        "user": "admin",
+        "action": "Edited",
+        "details": "Edited record in Wifi"
+    },
+    {
+        "timestamp": "2026-03-29T10:37:11.690011",
+        "user": "admin",
+        "action": "Edited",
+        "details": "Edited record in Wifi"
+    },
+    {
+        "timestamp": "2026-03-29T11:46:14.457820",
+        "user": "admin",
+        "action": "Nmap Scan",
+        "details": "Scanned range 172.18.102.0/24"
+    },
+    {
+        "timestamp": "2026-03-29T11:47:52.806221",
+        "user": "admin",
+        "action": "Nmap Scan",
+        "details": "Scanned range 192.168.1.0/24"
+    },
+    {
+        "timestamp": "2026-03-29T11:50:11.551379",
+        "user": "admin",
+        "action": "Nmap Scan",
+        "details": "Scanned range 172.18.126.0/24"
+    },
+    {
+        "timestamp": "2026-03-29T11:51:11.010814",
+        "user": "admin",
+        "action": "Nmap Scan",
+        "details": "Scanned range 172.24.70.0/24"
+    },
+    {
+        "timestamp": "2026-03-29T11:51:16.214262",
+        "user": "admin",
+        "action": "Nmap Scan",
+        "details": "Scanned range 172.18.102.0/24"
+    },
+    {
+        "timestamp": "2026-03-29T11:51:33.752489",
+        "user": "admin",
+        "action": "Nmap Scan",
+        "details": "Scanned range 172.24.100.0/24"
+    },
+    {
+        "timestamp": "2026-03-29T11:52:01.218474",
+        "user": "admin",
+        "action": "Nmap Scan",
+        "details": "Scanned range 192.168.1.0/24"
+    },
+    {
+        "timestamp": "2026-03-29T11:55:18.175699",
+        "user": "admin",
+        "action": "Nmap Scan",
+        "details": "Scanned range 172.24.70.0/24"
+    },
+    {
+        "timestamp": "2026-03-29T13:36:26.516446",
+        "user": "admin",
+        "action": "Edited",
+        "details": "Edited record in Camera"
+    },
+    {
+        "timestamp": "2026-03-29T13:37:14.155157",
+        "user": "admin",
+        "action": "Edited",
+        "details": "Edited record in Camera"
+    },
+    {
+        "timestamp": "2026-03-29T13:37:21.420556",
+        "user": "admin",
+        "action": "Edited",
+        "details": "Edited record in Camera"
+    },
+    {
+        "timestamp": "2026-03-29T14:02:53.046030",
+        "user": "admin",
+        "action": "Nmap Scan",
+        "details": "Scanned range 172.18.126.0/24"
+    },
+    {
+        "timestamp": "2026-03-29T18:37:19.760572",
+        "user": "admin",
+        "action": "Export",
+        "details": "Exported PTP to Excel"
+    },
+    {
+        "timestamp": "2026-03-29T20:36:31.934661",
+        "user": "admin",
+        "action": "Edited",
+        "details": "Edited record in Optical"
+    },
+    {
+        "timestamp": "2026-03-29T20:36:39.345941",
+        "user": "admin",
+        "action": "Edited",
+        "details": "Edited record in Optical"
+    },
+    {
+        "timestamp": "2026-03-29T20:38:32.496290",
+        "user": "admin",
+        "action": "Logout",
+        "details": "User logged out"
+    },
+    {
+        "timestamp": "2026-03-29T20:38:37.261886",
+        "user": "user",
+        "action": "Login",
+        "details": "User logged in"
+    },
+    {
+        "timestamp": "2026-03-29T20:46:34.084090",
+        "user": "user",
+        "action": "Logout",
+        "details": "User logged out"
+    },
+    {
+        "timestamp": "2026-03-29T20:46:38.280471",
+        "user": "admin",
+        "action": "Login",
+        "details": "User logged in"
+    },
+    {
+        "timestamp": "2026-03-29T21:06:34.475810",
+        "user": "admin",
+        "action": "Logout",
+        "details": "User logged out"
+    },
+    {
+        "timestamp": "2026-03-29T21:06:43.653575",
+        "user": "user",
+        "action": "Login",
+        "details": "User logged in"
+    },
+    {
+        "timestamp": "2026-03-29T21:06:51.692876",
+        "user": "user",
+        "action": "Logout",
+        "details": "User logged out"
+    },
+    {
+        "timestamp": "2026-03-29T21:06:57.045788",
+        "user": "admin",
+        "action": "Login",
+        "details": "User logged in"
+    },
+    {
+        "timestamp": "2026-03-29T21:26:17.743629",
+        "user": "admin",
+        "action": "Export",
+        "details": "Exported AP to AP_TCTT.xlsx"
+    },
+    {
+        "timestamp": "2026-03-29T22:05:35.253772",
+        "user": "admin",
+        "action": "Export",
+        "details": "Exported Camera to Camera_TCTT.xlsx"
+    },
+    {
+        "timestamp": "2026-03-29T22:32:17.309874",
+        "user": "admin",
+        "action": "Export",
+        "details": "Exported Camera to Camera_TCTT.xlsx"
+    },
+    {
+        "timestamp": "2026-03-29T22:39:56.936996",
+        "user": "admin",
+        "action": "Export",
+        "details": "Exported Camera to Camera_TCTT.xlsx"
+    },
+    {
+        "timestamp": "2026-03-29T22:40:21.766011",
+        "user": "admin",
+        "action": "Export",
+        "details": "Exported Camera to Camera_TCTT.xlsx"
+    },
+    {
+        "timestamp": "2026-03-29T22:41:07.889429",
+        "user": "admin",
+        "action": "Export",
+        "details": "Exported Camera to Camera_TCTT.xlsx"
+    },
+    {
+        "timestamp": "2026-03-29T22:48:21.482289",
+        "user": "admin",
+        "action": "Export",
+        "details": "Exported Camera to Camera_TCTT.xlsx"
+    },
+    {
+        "timestamp": "2026-03-29T22:56:41.687180",
+        "user": "admin",
+        "action": "Export",
+        "details": "Exported Camera to Camera_TCTT.xlsx"
+    },
+    {
+        "timestamp": "2026-03-29T22:58:56.541097",
+        "user": "admin",
+        "action": "Export",
+        "details": "Exported AP to AP_TCTT.xlsx"
+    },
+    {
+        "timestamp": "2026-03-29T23:06:22.255920",
+        "user": "admin",
+        "action": "Export",
+        "details": "Exported AP to AP_TCTT.xlsx"
+    },
+    {
+        "timestamp": "2026-03-29T23:15:52.734242",
+        "user": "admin",
+        "action": "Export",
+        "details": "Exported AP"
+    },
+    {
+        "timestamp": "2026-03-29T23:15:56.135894",
+        "user": "admin",
+        "action": "Export",
+        "details": "Exported AP"
+    },
+    {
+        "timestamp": "2026-03-29T23:15:58.756205",
+        "user": "admin",
+        "action": "Export",
+        "details": "Exported AP"
+    },
+    {
+        "timestamp": "2026-03-29T23:16:01.116972",
+        "user": "admin",
+        "action": "Export",
+        "details": "Exported AP"
+    },
+    {
+        "timestamp": "2026-03-29T23:16:01.519499",
+        "user": "admin",
+        "action": "Export",
+        "details": "Exported AP"
+    },
+    {
+        "timestamp": "2026-03-29T23:16:02.620251",
+        "user": "admin",
+        "action": "Export",
+        "details": "Exported AP"
+    },
+    {
+        "timestamp": "2026-03-29T23:24:38.148399",
+        "user": "admin",
+        "action": "Export",
+        "details": "Exported 26 records from AP"
+    }
+]

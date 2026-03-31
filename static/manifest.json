@@ -1,0 +1,21 @@
+{
+  "name": "IT Inventory Manager",
+  "short_name": "IT Inventory",
+  "description": "Quản lý hạ tầng mạng và thiết bị IT",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#212529",
+  "theme_color": "#0d6efd",
+  "icons": [
+    {
+      "src": "/static/images/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/static/images/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

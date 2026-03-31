@@ -1,0 +1,547 @@
+{% extends 'base.html' %}
+{% block content %}
+{% set hidden_keywords = ['STT', 'ID', 'SỐ TT', 'SO TT', 'SOTT', 'ID.', 'STT.', '_ROW_IDX', 'CẢNG', 'SITE', 'CANG'] %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold"><i class="bi bi-list-task text-primary"></i> Management: {{ module_name }}</h2>
+    <div class="d-flex gap-2 align-items-center">
+        <button id="multiPingBtn" class="btn btn-info shadow-sm d-none" onclick="startMultiPing()">
+            <i class="bi bi-broadcast"></i> Ping Selected (<span id="pingCount">0</span>)
+        </button>
+        <button id="exportExcelBtn" class="btn btn-success shadow-sm" onclick="exportSelected()">
+            <i class="bi bi-file-earmark-excel"></i> Export Excel
+        </button>
+        {% if session.get('role') == 'admin' %}
+        <button class="btn btn-primary shadow-sm" onclick="openAddModal()">
+            <i class="bi bi-plus-circle"></i> Add New
+        </button>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card bg-dark text-light border-secondary shadow">
+    <div class="card-header bg-secondary bg-opacity-25 d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-table"></i> {{ module_name }} Directory</span>
+        <div class="input-group" style="width: 250px;">
+            <span class="input-group-text bg-dark text-light border-secondary"><i class="bi bi-search"></i></span>
+            <input type="text" id="tableSearch" class="form-control bg-dark text-light border-secondary" placeholder="Search...">
+        </div>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-dark table-striped table-hover align-middle mb-0" id="dataTable">
+                <thead class="table-dark">
+                    <tr>
+                        {% if headers %}
+                            <th class="text-center" style="width: 40px;">
+                                <input type="checkbox" id="selectAll" class="form-check-input" style="cursor: pointer; z-index: 10; position: relative;">
+                            </th>
+                            <th>#</th>
+                            {% for header in headers %}
+                                {% set h_up = header|trim|upper %}
+                                {% set is_hidden = false %}
+                                {% if h_up in hidden_keywords %}{% set is_hidden = true %}{% endif %}
+                                {% if h_up|replace('.','') in hidden_keywords %}{% set is_hidden = true %}{% endif %}
+                                {% if not is_hidden %}
+                                <th>{{ header }}</th>
+                                {% endif %}
+                            {% endfor %}
+                            <th>Thao tác</th>
+                        {% else %}
+                            <th>Status / Info</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    {% if not records %}
+                        <tr>
+                            <td class="text-center py-4 text-warning">
+                                No records found for {{ module_name }}. Please check Google Sheets or insert new rows.
+                            </td>
+                        </tr>
+                    {% else %}
+                        {% for row in records %}
+                        {% set final_ips = [] %}
+                        {% for h, v in row.items() %}
+                            {% set hu = h|upper|replace(' ', '')|replace('_', '') %}
+                            {% set vs = v|string|trim %}
+                            {% if vs %}
+                                {% if ("IP" in hu or "ADDR" in hu or "ĐỊA CHỈ" in hu) %}
+                                    {% set _ = final_ips.append(vs) %}
+                                {% elif vs|length >= 7 and vs|length <= 15 and "." in vs and vs.split(".")|length == 4 %}
+                                    {% set _ = final_ips.append(vs) %}
+                                {% endif %}
+                            {% endif %}
+                        {% endfor %}
+                        <tr>
+                            <td class="text-center">
+                                <input type="checkbox" class="form-check-input row-checkbox" 
+                                       data-ip="{{ final_ips[0] if final_ips else '' }}" 
+                                       data-name="{{ row.get('TÊN THIẾT BỊ', 'Thiết bị')|string|trim }}"
+                                       data-row-idx="{{ row._row_idx }}"
+                                       {{ 'disabled' if not final_ips else '' }}
+                                       onchange="updateSelection()" 
+                                       style="cursor: pointer; position: relative; z-index: 10;">
+                            </td>
+                            <td>{{ loop.index }}</td>
+                            {% for header in headers %}
+                                {% set h_up = header|trim|upper %}
+                                {% set is_hidden = false %}
+                                {% if h_up in hidden_keywords %}{% set is_hidden = true %}{% endif %}
+                                {% if h_up|replace('.','') in hidden_keywords %}{% set is_hidden = true %}{% endif %}
+                                {% if not is_hidden %}
+                                    {% set val = row.get(header, '') %}
+                                    {% if header == 'Name' %}
+                                        <td>
+                                            <a href="{{ url_for('trace_route', device_name=val) }}" class="text-info fw-bold text-decoration-none" title="Trace Route">
+                                                <i class="bi bi-diagram-3"></i> {{ val }}
+                                            </a>
+                                        </td>
+                                    {% else %}
+                                        <td>{{ val }}</td>
+                                    {% endif %}
+                                {% endif %}
+                            {% endfor %}
+                            <td class="text-nowrap text-center">
+                                {% if session.get('role') == 'admin' %}
+                                <button class="btn btn-outline-warning btn-sm me-1" 
+                                        data-row-idx="{{ row._row_idx }}" 
+                                        data-row-json="{{ row | tojson | forceescape }}" 
+                                        onclick="openEditModal(this)" title="Sửa">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                {% endif %}
+                                
+                                {% if final_ips|length > 0 %}
+                                <button class="btn btn-outline-info btn-sm me-1 ping-btn" 
+                                        data-ping-ip="{{ final_ips[0] }}" 
+                                        data-ping-name="{{ row.get('TÊN THIẾT BỊ', 'Thiết bị')|string|trim }}"
+                                        title="Ping kiem tra">
+                                    <i class="bi bi-lightning-charge-fill"></i>
+                                </button>
+                                {% endif %}
+
+                                {% if session.get('role') == 'admin' %}
+                                <button class="btn btn-sm btn-outline-danger" 
+                                        data-delete-url="{{ url_for('delete_record', name=module_name, row_idx=row._row_idx) }}" 
+                                        onclick="confirmDelete(this)" title="Xóa">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                                {% else %}
+                                <span class="badge bg-secondary opacity-50"><i class="bi bi-lock-fill"></i> Info</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Dynamic Modal for Add/Edit -->
+<div class="modal fade" id="addRecordModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content bg-dark text-light border-secondary">
+      <div class="modal-header border-secondary">
+        <h5 class="modal-title" id="modalTitle">Add/Edit {{ module_name }}</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form action="{{ url_for('save_record', name=module_name) }}" method="POST">
+          <div class="modal-body">
+            <input type="hidden" name="_row_idx" id="recordRowIdx" value="">
+              <div class="row g-3">
+                {% for header in headers %}
+                    {% set h_up = header|trim|upper %}
+                    {% set is_hidden = false %}
+                    {% if h_up in hidden_keywords %}{% set is_hidden = true %}{% endif %}
+                    {% if h_up|replace('.','') in hidden_keywords %}{% set is_hidden = true %}{% endif %}
+                    
+                    {% if not is_hidden %}
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">{{ header }}</label>
+                        {% if h_up == 'TÌNH TRẠNG' %}
+                        <select class="form-select bg-dark text-light border-secondary shadow-sm" name="{{ header }}" id="field_{{ loop.index }}">
+                            {% if module_name == 'Optical' %}
+                            <option value="Đang sử dụng">Đang sử dụng</option>
+                            <option value="Chưa sử dụng">Chưa sử dụng</option>
+                            <option value="Chưa hàn quang">Chưa hàn quang</option>
+                            <option value="Dự phòng">Dự phòng</option>
+                            <option value="Suy hao">Suy hao</option>
+                            <option value="Đứt quang">Đứt quang</option>
+                            {% else %}
+                            <option value="Đang sử dụng">Đang sử dụng</option>
+                            <option value="Chưa sử dụng">Chưa sử dụng</option>
+                            <option value="Check">Check</option>
+                            {% endif %}
+                        </select>
+                        {% elif h_up == 'VỊ TRÍ TỦ' and module_name == 'Optical' %}
+                        <input type="text" list="cab_datalist" class="form-control bg-dark text-light border-secondary shadow-sm" name="{{ header }}" id="field_{{ loop.index }}" placeholder="Chọn hoặc nhập vị trí tủ...">
+                        <datalist id="cab_datalist">
+                            {% for cab in cabinet_list %}
+                            <option value="{{ cab }}">
+                            {% endfor %}
+                        </datalist>
+                        {% else %}
+                        <input type="text" class="form-control bg-dark text-light border-secondary shadow-sm" name="{{ header }}" id="field_{{ loop.index }}" placeholder="Nhập {{ header }}...">
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+          </div>
+          <div class="modal-footer border-secondary">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary">Lưu thông tin</button>
+          </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirm Modal -->
+<div class="modal fade" id="deleteConfirmModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content bg-dark text-light border-secondary">
+      <div class="modal-header border-secondary">
+        <h5 class="modal-title text-danger"><i class="bi bi-exclamation-triangle-fill"></i> Xác nhận Xóa</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p>⚠️ <strong>CẢNH BÁO:</strong> Bạn có chắc chắn muốn xóa bản ghi này không?</p>
+        <p class="text-warning mb-0"><small>Hành động này sẽ xoá trực tiếp dữ liệu thật trong Excel và KHÔNG THỂ HOÀN TÁC!</small></p>
+      </div>
+      <div class="modal-footer border-secondary">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy bỏ</button>
+        <a id="confirmDeleteLink" href="#" class="btn btn-danger">🗑️ Đồng ý Xóa</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Hidden Data for JS -->
+<script id="headersJson" type="application/json">{{ headers|tojson }}</script>
+<script id="hiddenKeywordsJson" type="application/json">{{ hidden_keywords|tojson }}</script>
+<script id="moduleNameJson" type="application/json">{{ module_name|tojson }}</script>
+
+<script>
+    const ALL_HEADERS = JSON.parse(document.getElementById('headersJson').textContent || '[]');
+    const HIDDEN_KEYWORDS = JSON.parse(document.getElementById('hiddenKeywordsJson').textContent || '[]');
+    const MODULE_NAME = JSON.parse(document.getElementById('moduleNameJson').textContent || '""');
+
+    function checkIsHidden(h) {
+        if (!h) return true;
+        const cleanH = h.toString().trim().toUpperCase().replace(/\./g, '').replace(/_/g, '');
+        return HIDDEN_KEYWORDS.some(kw => {
+            const cleanKW = kw.toString().toUpperCase().replace(/\./g, '').replace(/_/g, '');
+            return cleanH === cleanKW || cleanH.includes(cleanKW);
+        });
+    }
+
+    function confirmDelete(btn) {
+        const deleteUrl = btn.getAttribute('data-delete-url');
+        const confirmBtn = document.getElementById('confirmDeleteLink');
+        if (confirmBtn) {
+            confirmBtn.href = deleteUrl;
+            const deleteModal = new bootstrap.Modal(document.getElementById('deleteConfirmModal'));
+            deleteModal.show();
+        }
+    }
+
+    function openAddModal() {
+        const modalEl = document.getElementById('addRecordModal');
+        const titleEl = document.getElementById('modalTitle');
+        const rowIdxEl = document.getElementById('recordRowIdx');
+        
+        if (titleEl) titleEl.innerText = 'Thêm mới ' + MODULE_NAME;
+        if (rowIdxEl) rowIdxEl.value = '';
+        
+        ALL_HEADERS.forEach((header, index) => {
+            if (!checkIsHidden(header)) {
+                const field = document.getElementById('field_' + (index + 1));
+                if (field) field.value = '';
+            }
+        });
+
+        const addModal = new bootstrap.Modal(modalEl);
+        addModal.show();
+    }
+
+    function openEditModal(btn) {
+        const rowIdx = btn.getAttribute('data-row-idx');
+        const rowDataRaw = btn.getAttribute('data-row-json');
+        
+        try {
+            const rowData = JSON.parse(rowDataRaw);
+            const titleEl = document.getElementById('modalTitle');
+            const rowIdxEl = document.getElementById('recordRowIdx');
+            
+            if (titleEl) titleEl.innerText = 'Chỉnh sửa ' + MODULE_NAME;
+            if (rowIdxEl) rowIdxEl.value = rowIdx;
+            
+            ALL_HEADERS.forEach((header, index) => {
+                if (!checkIsHidden(header)) {
+                    const field = document.getElementById('field_' + (index + 1));
+                    if (field) {
+                        field.value = (rowData[header] !== undefined && rowData[header] !== null) ? rowData[header] : '';
+                    }
+                }
+            });
+            
+            const editModal = new bootstrap.Modal(document.getElementById('addRecordModal'));
+            editModal.show();
+        } catch (e) {
+            console.error("Error parsing row data:", e);
+        }
+    }
+</script>
+
+<!-- Ping Modal -->
+<div class="modal fade" id="pingModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content bg-dark text-light border-info shadow-lg">
+      <div class="modal-header border-info bg-info bg-opacity-10 py-3">
+        <h5 class="modal-title fw-bold text-info"><i class="bi bi-broadcast"></i> Ping: <span id="pingTarget"></span></h5>
+        <button type="button" class="btn-close btn-close-white" onclick="stopPing()" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body bg-black p-0 overflow-hidden">
+        <div id="pingConsole" class="p-3 font-monospace small" style="height: 350px; overflow-y: auto; color: #a6e22e; background-color: #1e1e1e;">
+            <div class="text-secondary border-bottom border-secondary pb-2 mb-2">Connecting to device...</div>
+        </div>
+      </div>
+      <div class="modal-footer border-info bg-dark py-2">
+        <div class="d-flex w-100 justify-content-between align-items-center">
+            <span class="badge bg-success" id="pingActiveBadge"><i class="bi bi-activity"></i> Active Line</span>
+            <button type="button" class="btn btn-outline-info btn-sm" onclick="clearPingConsole()">Clear</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="stopPing()" data-bs-dismiss="modal">Dừng & Đóng</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="multiPingModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-content bg-dark text-light border-info shadow-lg">
+      <div class="modal-header border-info bg-info bg-opacity-10 py-3">
+        <h5 class="modal-title fw-bold text-info"><i class="bi bi-broadcast"></i> Multi-Ping Dashboard</h5>
+        <button type="button" class="btn-close btn-close-white" onclick="stopMultiPing()" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body bg-black p-3">
+        <div id="multiPingGrid" class="row g-3">
+            <!-- Ping cards will be injected here -->
+        </div>
+      </div>
+      <div class="modal-footer border-info bg-dark py-2">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="stopMultiPing()" data-bs-dismiss="modal">Dừng & Đóng</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+    // Multi-Ping Logic
+    let activeMultiPings = {}; 
+    let keepMultiPinging = false;
+
+    // Table Selection Logic
+    document.getElementById('selectAll')?.addEventListener('change', function(e) {
+        const checked = e.target.checked;
+        document.querySelectorAll('.row-checkbox').forEach(cb => {
+            const row = cb.closest('tr');
+            // Only toggle visible rows that are not disabled
+            if (row && row.style.display !== 'none' && !cb.disabled) {
+                cb.checked = checked;
+            }
+        });
+        updateSelection();
+    });
+
+    function updateSelection() {
+        const selected = document.querySelectorAll('.row-checkbox:checked');
+        const pingBtn = document.getElementById('multiPingBtn');
+        const pingCount = document.getElementById('pingCount');
+        const exportBtn = document.getElementById('exportExcelBtn');
+        
+        if (pingCount) pingCount.innerText = selected.length;
+        
+        if (selected.length > 0) {
+            pingBtn?.classList.remove('d-none');
+            if (exportBtn) exportBtn.innerHTML = `<i class="bi bi-file-earmark-excel"></i> Export Selected (${selected.length})`;
+        } else {
+            pingBtn?.classList.add('d-none');
+            if (exportBtn) exportBtn.innerHTML = `<i class="bi bi-file-earmark-excel"></i> Export Excel`;
+        }
+    }
+
+    function startMultiPing() {
+        const selectedCbs = document.querySelectorAll('.row-checkbox:checked');
+        const grid = document.getElementById('multiPingGrid');
+        if (!grid) return;
+        
+        grid.innerHTML = '';
+        activeMultiPings = {};
+        keepMultiPinging = true;
+
+        selectedCbs.forEach((cb, index) => {
+            const ip = cb.getAttribute('data-ip');
+            const name = cb.getAttribute('data-name');
+            if (ip) {
+                const cardId = `ping-card-${index}`;
+                const consoleId = `ping-console-${index}`;
+                
+                const col = document.createElement('div');
+                col.className = 'col-md-6 col-lg-4';
+                col.innerHTML = `
+                    <div class="card bg-dark border-secondary h-100 shadow-sm" id="${cardId}">
+                        <div class="card-header py-1 bg-secondary bg-opacity-10 d-flex justify-content-between align-items-center">
+                            <small class="fw-bold text-info text-truncate" title="${name}">${name}</small>
+                            <span class="badge bg-dark text-info border border-info" style="font-size: 0.7rem;">${ip}</span>
+                        </div>
+                        <div class="card-body p-2 font-monospace" style="height: 120px; overflow-y: auto; background: #1e1e1e; font-size: 0.75rem;">
+                            <div id="${consoleId}" class="text-success"></div>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(col);
+                
+                // Start individual loop
+                doMultiPingLoop(ip, consoleId);
+            }
+        });
+
+        const multiPingModal = new bootstrap.Modal(document.getElementById('multiPingModal'));
+        multiPingModal.show();
+    }
+
+    function doMultiPingLoop(ip, consoleId) {
+        if (!keepMultiPinging) return;
+        
+        fetch(`/api/ping/${ip}`)
+            .then(res => res.json())
+            .then(data => {
+                const consoleEl = document.getElementById(consoleId);
+                if (!consoleEl) return;
+                
+                const line = document.createElement('div');
+                line.className = 'mb-1 border-bottom border-secondary border-opacity-10 pb-1';
+                
+                if (data.status === 'success') {
+                    line.innerHTML = `<span class="text-info">${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', second:'2-digit'})}</span> ${data.output}`;
+                } else {
+                    line.innerHTML = `<span class="text-danger">Error:</span> ${data.output || 'Timeout'}`;
+                }
+                
+                consoleEl.prepend(line); // Show newest at top
+                
+                if (keepMultiPinging) {
+                    activeMultiPings[ip] = setTimeout(() => doMultiPingLoop(ip, consoleId), 1000);
+                }
+            })
+            .catch(err => console.error("Multi-Ping API Error:", err));
+    }
+
+    function stopMultiPing() {
+        keepMultiPinging = false;
+        for (let ip in activeMultiPings) {
+            clearTimeout(activeMultiPings[ip]);
+        }
+        activeMultiPings = {};
+    }
+
+    // Ping Console Logic
+    let pingInterval = null;
+    let keepPinging = false;
+
+    // Delegate click to ping buttons
+    document.addEventListener('click', function(e) {
+        const pingBtn = e.target.closest('.ping-btn');
+        if (pingBtn) {
+            const ip = pingBtn.getAttribute('data-ping-ip');
+            const name = pingBtn.getAttribute('data-ping-name');
+            startPing(ip, name);
+        }
+    });
+
+    function startPing(ip, deviceName) {
+        if (!ip) return;
+        
+        const consoleEl = document.getElementById('pingConsole');
+        const targetEl = document.getElementById('pingTarget');
+        if (targetEl) targetEl.innerText = deviceName + " (" + ip + ")";
+        if (consoleEl) consoleEl.innerHTML = `<div class="text-secondary">Pinging ${deviceName} [${ip}]... Press Close to stop.</div>`;
+        
+        keepPinging = true;
+        
+        const pingModalEl = document.getElementById('pingModal');
+        if (pingModalEl) {
+            const pingModal = new bootstrap.Modal(pingModalEl);
+            pingModal.show();
+            doPing(ip);
+        }
+    }
+
+    function doPing(ip) {
+        if (!keepPinging) return;
+        
+        fetch(`/api/ping/${ip}`)
+            .then(res => res.json())
+            .then(data => {
+                const consoleEl = document.getElementById('pingConsole');
+                if (!consoleEl) return;
+                
+                const line = document.createElement('div');
+                line.className = 'ping-line mb-1 text-break';
+                
+                if (data.status === 'success') {
+                    line.innerHTML = `<span class="text-info">[${new Date().toLocaleTimeString()}]</span> ${data.output}`;
+                } else {
+                    line.innerHTML = `<span class="text-danger">[${new Date().toLocaleTimeString()}] Lỗi:</span> ${data.output || data.message}`;
+                }
+                
+                consoleEl.appendChild(line);
+                consoleEl.scrollTop = consoleEl.scrollHeight;
+                
+                if (keepPinging) {
+                    pingInterval = setTimeout(() => doPing(ip), 1000);
+                }
+            })
+            .catch(err => {
+                console.error("Ping Error:", err);
+            });
+    }
+
+    function stopPing() {
+        keepPinging = false;
+        if (pingInterval) clearTimeout(pingInterval);
+    }
+
+    function clearPingConsole() {
+        const consoleEl = document.getElementById('pingConsole');
+        if (consoleEl) consoleEl.innerHTML = '<div class="text-muted small">Console cleared.</div>';
+    }
+    function exportSelected() {
+        const selected = document.querySelectorAll('.row-checkbox:checked');
+        const indices = Array.from(selected).map(cb => cb.getAttribute('data-row-idx'));
+        
+        // Create a hidden form and submit it to trigger the browser's native download
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = "{{ url_for('export_module', module_name=module_name) }}";
+        
+        if (indices.length > 0) {
+            indices.forEach(idx => {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'indices';
+                input.value = idx;
+                form.appendChild(input);
+            });
+        }
+        
+        document.body.appendChild(form);
+        form.submit();
+        document.body.removeChild(form);
+    }
+</script>
+{% endblock %}

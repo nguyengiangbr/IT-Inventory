@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold"><i class="bi bi-journal-check text-info"></i> Security & Audit Log</h2>
+</div>
+
+<div class="card bg-dark text-light border-secondary shadow">
+    <div class="card-header border-secondary bg-secondary bg-opacity-25 py-3">
+        System Activity Log
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive" style="max-height: 70VH; overflow-y:auto;">
+            <table class="table table-dark table-striped table-hover align-middle mb-0">
+                <thead class="table-dark" style="position: sticky; top: 0;">
+                    <tr>
+                        <th>Timestamp</th>
+                        <th>User</th>
+                        <th>Action Performed</th>
+                        <th>Event Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in logs %}
+                    <tr>
+                        <td class="text-muted text-nowrap"><small><i class="bi bi-clock"></i> {{ log.timestamp[:19].replace('T', ' ') }}</small></td>
+                        <td><span class="badge bg-primary px-3 rounded-pill"><i class="bi bi-person"></i> {{ log.user }}</span></td>
+                        <td><span class="text-info fw-bold">{{ log.action }}</span></td>
+                        <td>{{ log.details }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="text-center text-muted py-5"><i class="bi bi-inbox fs-2 d-block mb-3"></i>No audit events recorded yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
